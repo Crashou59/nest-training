@@ -1,4 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AppService } from './app.service';
 
 @Controller()
@@ -8,5 +13,15 @@ export class AppController {
   @Get()
   getHello(): string {
     return this.appService.getHello();
+  }
+
+  @Get('boom')
+  boom() {
+    throw new UnauthorizedException('Boom!');
+  }
+
+  @Get('boom2')
+  boom2() {
+    throw new BadRequestException('Boom2!');
   }
 }
