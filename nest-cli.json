@@ -1,8 +1,59 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "src",
+  "sourceRoot": "apps/nest-training/src",
   "compilerOptions": {
-    "deleteOutDir": true
+    "deleteOutDir": true,
+    "webpack": true,
+    "tsConfigPath": "apps/nest-training/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/nest-training",
+  "projects": {
+    "customer-clean": {
+      "type": "application",
+      "root": "apps/customer-clean",
+      "entryFile": "main",
+      "sourceRoot": "apps/customer-clean/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/customer-clean/tsconfig.app.json"
+      }
+    },
+    "customer-ddd": {
+      "type": "application",
+      "root": "apps/customer-ddd",
+      "entryFile": "main",
+      "sourceRoot": "apps/customer-ddd/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/customer-ddd/tsconfig.app.json"
+      }
+    },
+    "customer-hexa": {
+      "type": "application",
+      "root": "apps/customer-hexa",
+      "entryFile": "main",
+      "sourceRoot": "apps/customer-hexa/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/customer-hexa/tsconfig.app.json"
+      }
+    },
+    "customer-onion": {
+      "type": "application",
+      "root": "apps/customer-onion",
+      "entryFile": "main",
+      "sourceRoot": "apps/customer-onion/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/customer-onion/tsconfig.app.json"
+      }
+    },
+    "nest-training": {
+      "type": "application",
+      "root": "apps/nest-training",
+      "entryFile": "main",
+      "sourceRoot": "apps/nest-training/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/nest-training/tsconfig.app.json"
+      }
+    }
   }
 }
