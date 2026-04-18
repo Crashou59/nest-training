@@ -5,11 +5,37 @@ import {
   fromCreateUserDTOToUser,
   fromUserToUserDTO,
 } from './mapper/user.mapper';
+import { UserRole } from './entities/user.entity';
 import { OrderClientService } from './services/order-client.service';
 
 @Injectable()
 export class UsersService {
-  private users: User[] = [];
+  private users: User[] = [
+    {
+      id: 'user-1',
+      name: 'Alice Martin',
+      age: 28,
+      email: 'alice.martin@example.com',
+      password: 'password123',
+      role: UserRole.ADMIN,
+    },
+    {
+      id: 'user-2',
+      name: 'Yassine Benali',
+      age: 34,
+      email: 'yassine.benali@example.com',
+      password: 'password123',
+      role: UserRole.VIEWER,
+    },
+    {
+      id: 'user-3',
+      name: 'Sophie Dubois',
+      age: 25,
+      email: 'sophie.dubois@example.com',
+      password: 'password123',
+      role: UserRole.VIEWER,
+    },
+  ];
 
   constructor(private readonly orderClientService: OrderClientService) {}
 

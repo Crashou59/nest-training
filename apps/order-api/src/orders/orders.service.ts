@@ -4,8 +4,59 @@ import { Order } from './entities/order.entity';
 
 @Injectable()
 export class OrdersService {
-  private orders: Order[] = [];
-  private idCounter = 1;
+  private orders: Order[] = [
+    {
+      id: '1',
+      userId: 'user-1',
+      customerName: 'Alice Martin',
+      description: 'Commande clavier mecanique',
+      totalAmount: 129.99,
+      status: 'pending',
+      createdAt: new Date('2026-04-15T10:30:00.000Z'),
+      updatedAt: new Date('2026-04-15T10:30:00.000Z'),
+    },
+    {
+      id: '2',
+      userId: 'user-1',
+      customerName: 'Alice Martin',
+      description: 'Commande souris sans fil',
+      totalAmount: 59.9,
+      status: 'pending',
+      createdAt: new Date('2026-04-16T09:15:00.000Z'),
+      updatedAt: new Date('2026-04-16T09:15:00.000Z'),
+    },
+    {
+      id: '3',
+      userId: 'user-2',
+      customerName: 'Yassine Benali',
+      description: 'Commande ecran 27 pouces',
+      totalAmount: 299.0,
+      status: 'pending',
+      createdAt: new Date('2026-04-16T14:45:00.000Z'),
+      updatedAt: new Date('2026-04-16T14:45:00.000Z'),
+    },
+    {
+      id: '4',
+      userId: 'user-3',
+      customerName: 'Sophie Dubois',
+      description: 'Commande casque audio',
+      totalAmount: 89.5,
+      status: 'pending',
+      createdAt: new Date('2026-04-17T08:00:00.000Z'),
+      updatedAt: new Date('2026-04-17T08:00:00.000Z'),
+    },
+    {
+      id: '5',
+      userId: 'user-3',
+      customerName: 'Sophie Dubois',
+      description: 'Commande webcam HD',
+      totalAmount: 74.0,
+      status: 'pending',
+      createdAt: new Date('2026-04-17T11:20:00.000Z'),
+      updatedAt: new Date('2026-04-17T11:20:00.000Z'),
+    },
+  ];
+  private idCounter = 6;
 
   create(createOrderDto: CreateOrderDto): Order {
     const order: Order = {
