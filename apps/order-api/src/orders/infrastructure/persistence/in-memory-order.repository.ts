@@ -1,12 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { Order } from './entities/order.entity';
+import { OrderRepository } from '../../domain/repositories/order.repository';
+import { Order } from '../../entities/order.entity';
 
 @Injectable()
-export class OrdersService {
-  private orders: Order[] = [
+export class InMemoryOrderRepository implements OrderRepository {
+  private readonly orders: Order[] = [
     {
       id: '1',
       userId: 'user-1',
@@ -32,7 +30,7 @@ export class OrdersService {
       userId: 'user-2',
       customerName: 'Yassine Benali',
       description: 'Commande ecran 27 pouces',
-      totalAmount: 299.0,
+      totalAmount: 299,
       status: 'pending',
       createdAt: new Date('2026-04-16T14:45:00.000Z'),
       updatedAt: new Date('2026-04-16T14:45:00.000Z'),
@@ -52,7 +50,7 @@ export class OrdersService {
       userId: 'user-3',
       customerName: 'Sophie Dubois',
       description: 'Commande webcam HD',
-      totalAmount: 74.0,
+      totalAmount: 74,
       status: 'pending',
       createdAt: new Date('2026-04-17T11:20:00.000Z'),
       updatedAt: new Date('2026-04-17T11:20:00.000Z'),
@@ -60,42 +58,18 @@ export class OrdersService {
   ];
   private idCounter = 6;
 
-  constructor(@InjectQueue('email') private readonly emailQueue: Queue) {}
+  nextId(): string {
+    return this.idCounter.toString();
+  }
 
-  async create(createOrderDto: CreateOrderDto): Promise<Order> {
-    const order: Order = {
-      id: this.idCounter.toString(),
-      userId: createOrderDto.userId,
-      customerName: createOrderDto.customerName,
-      description: createOrderDto.description,
-      totalAmount: createOrderDto.totalAmount,
-      status: 'pending',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
+  save(order: Order): Promise<Order> {
     this.orders.push(order);
-    this.idCounter++;
-
-    await this.emailQueue.add('send-email', {
-      eventType: 'order.created',
-      orderId: order.id,
-      userId: order.userId,
-      to: `${order.userId}@example.com`,
-      subject: `Nouvelle commande #${order.id}`,
-      body: `Bonjour, votre commande ${order.description} a ete enregistree.`,
-      createdAt: new Date().toISOString(),
-    });
-
-    return order;
+    this.idCounter += 1;
+    return Promise.resolve(order);
   }
 
   findAll(): Order[] {
     return this.orders;
-  }
-
-  countAll(): number {
-    return this.orders.length;
   }
 
   findOne(id: string): Order | undefined {
@@ -104,5 +78,9 @@ export class OrdersService {
 
   findByUserId(userId: string): Order[] {
     return this.orders.filter((order) => order.userId === userId);
+  }
+
+  countAll(): number {
+    return this.orders.length;
   }
 }

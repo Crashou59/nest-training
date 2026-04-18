@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bull';
+import { ORDER_NOTIFICATION_PORT } from './application/ports/order-notification.port';
+import { CreateOrderUseCase } from './application/use-cases/create-order.use-case';
+import { QueryOrdersUseCase } from './application/use-cases/query-orders.use-case';
+import { ORDER_REPOSITORY } from './domain/repositories/order.repository';
+import { BullOrderNotificationAdapter } from './infrastructure/messaging/bull-order-notification.adapter';
+import { InMemoryOrderRepository } from './infrastructure/persistence/in-memory-order.repository';
 import { OrdersController } from './orders.controller';
-import { OrdersService } from './orders.service';
 import { OrdersScheduler } from './orders.scheduler';
 
 @Module({
@@ -17,6 +22,20 @@ import { OrdersScheduler } from './orders.scheduler';
     }),
   ],
   controllers: [OrdersController],
-  providers: [OrdersService, OrdersScheduler],
+  providers: [
+    CreateOrderUseCase,
+    QueryOrdersUseCase,
+    OrdersScheduler,
+    InMemoryOrderRepository,
+    BullOrderNotificationAdapter,
+    {
+      provide: ORDER_REPOSITORY,
+      useExisting: InMemoryOrderRepository,
+    },
+    {
+      provide: ORDER_NOTIFICATION_PORT,
+      useExisting: BullOrderNotificationAdapter,
+    },
+  ],
 })
 export class OrdersModule {}
