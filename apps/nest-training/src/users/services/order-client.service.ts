@@ -1,25 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { HttpClient } from '@nestjs/common/http';
+import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { OrderDTO } from '../dto/order.dto';
 
 @Injectable()
 export class OrderClientService {
-  constructor(private readonly httpClient: HttpClient) {}
+  constructor(private readonly httpService: HttpService) {}
 
   async getOrdersByUserId(userId: string): Promise<OrderDTO[]> {
     try {
-      const orders = await firstValueFrom(
-        this.httpClient.get<OrderDTO[]>(
+      const response = await firstValueFrom(
+        this.httpService.get<OrderDTO[]>(
           `http://localhost:3001/orders/user/${userId}`,
         ),
       );
-      return orders || [];
+      return response.data || [];
     } catch (error) {
-      console.error(
-        `Failed to fetch orders for user ${userId}:`,
-        error.message,
-      );
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      console.error(`Failed to fetch orders for user ${userId}:`, message);
       return [];
     }
   }

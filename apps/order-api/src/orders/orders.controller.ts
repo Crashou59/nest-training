@@ -18,7 +18,7 @@ export class OrdersController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Order {
+  findOne(@Param('id') id: string): Order | undefined {
     return this.ordersService.findOne(id);
   }
 

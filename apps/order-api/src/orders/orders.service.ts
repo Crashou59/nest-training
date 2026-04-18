@@ -28,11 +28,11 @@ export class OrdersService {
     return this.orders;
   }
 
-  findOne(id: string): Order {
-   
+  findOne(id: string): Order | undefined {
+    return this.orders.find((order) => order.id === id);
+  }
 
   findByUserId(userId: string): Order[] {
     return this.orders.filter((order) => order.userId === userId);
-  } return this.orders.find((order) => order.id === id);
   }
 }
