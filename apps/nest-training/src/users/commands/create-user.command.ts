@@ -4,5 +4,6 @@ export class CreateUserCommand {
     readonly email: string,
     readonly age: number,
     readonly role: string,
+    readonly password: string,
   ) {}
 }

@@ -39,6 +39,7 @@ export class UsersController {
         newUser.email,
         newUser.age,
         newUser.role,
+        newUser.password,
       ),
     );
   }

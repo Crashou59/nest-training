@@ -2,6 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
+import * as bcrypt from 'bcrypt';
 import { CreateUserCommand } from '../create-user.command';
 import { User, UserRole } from '../../entities/user.entity';
 import {
@@ -10,6 +11,8 @@ import {
 } from '../../repository/user.repository.interface';
 import { fromUserToUserDTO } from '../../mapper/user.mapper';
 import { UserDTO } from '../../dto/user.dto';
+
+const SALT_ROUNDS = 10;
 
 @CommandHandler(CreateUserCommand)
 export class CreateUserCommandHandler
@@ -21,14 +24,16 @@ export class CreateUserCommandHandler
   ) {}
 
   async execute(command: CreateUserCommand): Promise<UserDTO> {
-    const { name, email, age, role } = command;
+    const { name, email, age, role, password } = command;
+
+    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
     const newUser: User = {
       id: `user-${Date.now()}`,
       name,
       email,
       age,
-      password: 'default-password', // In a real app, this would be hashed
+      password: hashedPassword,
       role: (role as UserRole) || UserRole.VIEWER,
     };
 
