@@ -94,6 +94,10 @@ export class OrdersService {
     return this.orders;
   }
 
+  countAll(): number {
+    return this.orders.length;
+  }
+
   findOne(id: string): Order | undefined {
     return this.orders.find((order) => order.id === id);
   }
