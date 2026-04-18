@@ -4,8 +4,11 @@ import {
   IsNotEmpty,
   IsPositive,
   Length,
+  IsOptional,
+  IsArray,
 } from 'class-validator';
 import { UserRole } from '../entities/user.entity';
+import { OrderDTO } from './order.dto';
 
 export class UserDTO {
   @IsNotEmpty()
@@ -22,6 +25,10 @@ export class UserDTO {
 
   @IsEnum(UserRole)
   role: UserRole;
+
+  @IsOptional()
+  @IsArray()
+  orders?: OrderDTO[];
 }
 
 export class CreateUserDTO {
