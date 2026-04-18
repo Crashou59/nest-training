@@ -7,26 +7,39 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { CreateUserDTO, UserDTO } from './dto/user.dto';
-import { UsersService } from './users.service';
+import { CreateUserCommand } from './commands/create-user.command';
+import { GetAllUsersQuery } from './queries/get-all-users.query';
+import { GetUserByIdQuery } from './queries/get-user-by-id.query';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
+  ) {}
 
   @Get()
-  findAll(): Promise<UserDTO[]> {
-    return this.usersService.findAll();
+  async findAll(): Promise<UserDTO[]> {
+    return this.queryBus.execute(new GetAllUsersQuery());
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<UserDTO> {
-    return this.usersService.findOne(id);
+  async findOne(@Param('id') id: string): Promise<UserDTO> {
+    return this.queryBus.execute(new GetUserByIdQuery(id));
   }
 
   @Post()
   @UsePipes(ValidationPipe)
-  create(@Body() newUser: CreateUserDTO) {
-    return this.usersService.create(newUser);
+  async create(@Body() newUser: CreateUserDTO): Promise<UserDTO> {
+    return this.commandBus.execute(
+      new CreateUserCommand(
+        newUser.name,
+        newUser.email,
+        newUser.age,
+        newUser.role,
+      ),
+    );
   }
 }
