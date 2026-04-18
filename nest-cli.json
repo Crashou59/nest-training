@@ -19,6 +19,15 @@
         "tsConfigPath": "apps/api-gateway/tsconfig.app.json"
       }
     },
+    "email-worker": {
+      "type": "application",
+      "root": "apps/email-worker",
+      "entryFile": "main",
+      "sourceRoot": "apps/email-worker/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/email-worker/tsconfig.app.json"
+      }
+    },
     "nest-training": {
       "type": "application",
       "root": "apps/nest-training",

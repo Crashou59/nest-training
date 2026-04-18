@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { User } from './entities/user.entity';
 import { CreateUserDTO, UserDTO } from './dto/user.dto';
 import {
@@ -37,7 +39,10 @@ export class UsersService {
     },
   ];
 
-  constructor(private readonly orderClientService: OrderClientService) {}
+  constructor(
+    private readonly orderClientService: OrderClientService,
+    @InjectQueue('email') private readonly emailQueue: Queue,
+  ) {}
 
   async findAll(): Promise<UserDTO[]> {
     const userDTOs = this.users.map((user) => fromUserToUserDTO(user));
@@ -62,9 +67,19 @@ export class UsersService {
     return { ...userDTO, orders };
   }
 
-  create(newUser: CreateUserDTO): Promise<UserDTO> {
+  async create(newUser: CreateUserDTO): Promise<UserDTO> {
     const newUserDao = fromCreateUserDTOToUser(newUser);
     this.users.push(newUserDao);
-    return Promise.resolve(fromUserToUserDTO(newUserDao));
+
+    await this.emailQueue.add('send-email', {
+      eventType: 'user.created',
+      userId: newUserDao.id,
+      to: newUserDao.email,
+      subject: 'Bienvenue sur la plateforme',
+      body: `Bonjour ${newUserDao.name}, votre compte vient d'etre cree.`,
+      createdAt: new Date().toISOString(),
+    });
+
+    return fromUserToUserDTO(newUserDao);
   }
 }

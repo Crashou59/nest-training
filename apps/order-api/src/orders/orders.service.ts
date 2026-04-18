@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { Order } from './entities/order.entity';
 
@@ -58,7 +60,9 @@ export class OrdersService {
   ];
   private idCounter = 6;
 
-  create(createOrderDto: CreateOrderDto): Order {
+  constructor(@InjectQueue('email') private readonly emailQueue: Queue) {}
+
+  async create(createOrderDto: CreateOrderDto): Promise<Order> {
     const order: Order = {
       id: this.idCounter.toString(),
       userId: createOrderDto.userId,
@@ -72,6 +76,17 @@ export class OrdersService {
 
     this.orders.push(order);
     this.idCounter++;
+
+    await this.emailQueue.add('send-email', {
+      eventType: 'order.created',
+      orderId: order.id,
+      userId: order.userId,
+      to: `${order.userId}@example.com`,
+      subject: `Nouvelle commande #${order.id}`,
+      body: `Bonjour, votre commande ${order.description} a ete enregistree.`,
+      createdAt: new Date().toISOString(),
+    });
+
     return order;
   }
 
